@@ -124,3 +124,11 @@ prometheus_data/
 # Ray temporary files (if Ray not already ignored)
 /tmp/ray/
 ray_spill/
+
+api.py.bak
+
+task.json
+
+agent_shutdown_state.json
+
+test-results/

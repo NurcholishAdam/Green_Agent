@@ -1,0 +1,6 @@
+﻿generation,individual_id,carbon_gene,energy_gene,latency_gene,cost_gene,security_gene,fitness
+0,ind_001,0.70,0.40,0.20,0.20,0.60,0.62
+0,ind_002,0.20,0.60,0.50,0.60,0.80,0.68
+0,ind_003,0.10,0.20,0.90,0.10,0.90,0.71
+0,ind_004,0.35,0.55,0.35,0.75,0.85,0.66
+0,ind_005,0.50,0.50,0.50,0.50,0.50,0.60

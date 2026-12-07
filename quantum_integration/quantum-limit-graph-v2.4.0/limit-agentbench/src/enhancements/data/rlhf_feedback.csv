@@ -1,0 +1,5 @@
+﻿feedback_id,task_type,preferred_route,rejected_route,preference_strength,reviewer,approved
+fb_001,carbon_sensitive,low_carbon_cloud,edge_int8,0.8,human_reviewer,true
+fb_002,gpu_inference,edge_int8,low_carbon_cloud,0.7,human_reviewer,true
+fb_003,batch_analytics,deferred_job,edge_int8,0.9,human_reviewer,true
+fb_004,sensor_stream,edge_int8,deferred_job,0.6,human_reviewer,true

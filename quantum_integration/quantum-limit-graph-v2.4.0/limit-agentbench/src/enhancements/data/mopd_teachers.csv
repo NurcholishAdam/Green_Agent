@@ -1,0 +1,4 @@
+﻿teacher_id,teacher_name,carbon_signal,latency_signal,energy_signal,quality_signal,teacher_weight
+teacher_001,carbon_teacher,0.90,0.20,0.85,0.80,0.40
+teacher_002,latency_teacher,0.20,0.90,0.35,0.85,0.30
+teacher_003,energy_teacher,0.75,0.40,0.95,0.75,0.30

@@ -1,0 +1,6 @@
+﻿resource_kind,resource_name,namespace,replicas,cpu_request_millicores,memory_request_mi,cpu_limit_millicores,memory_limit_mi,environment
+Deployment,green-agent,green-agent,2,500,512,1000,1024,staging
+Service,green-agent,green-agent,0,0,0,0,0,staging
+ConfigMap,green-agent-config,green-agent,0,0,0,0,0,staging
+HorizontalPodAutoscaler,green-agent-autoscaler,green-agent,0,0,0,0,0,staging
+NetworkPolicy,green-agent-network-policy,green-agent,0,0,0,0,0,staging

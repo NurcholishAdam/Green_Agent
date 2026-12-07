@@ -1,0 +1,7 @@
+﻿workload_id,workload_type,priority,deferrable,expected_expert,carbon_sensitivity,helium_dependency,data_size_gb
+wl_001,gpu_inference,7,false,energy,0.40,low,2.5
+wl_002,sensor_stream,9,false,iot,0.20,low,0.1
+wl_003,large_dataset,5,true,data,0.35,none,50.0
+wl_004,helium_dependent,8,true,helium,0.50,high,1.0
+wl_005,carbon_sensitive,8,true,sustainability,0.95,medium,5.0
+wl_006,quantum_simulation,6,true,quantum,0.60,high,10.0

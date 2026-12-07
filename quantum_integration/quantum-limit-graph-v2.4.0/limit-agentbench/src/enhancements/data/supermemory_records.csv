@@ -1,0 +1,6 @@
+﻿memory_id,task_type,selected_route,accuracy,energy_consumed_kwh,carbon_emitted_kgco2,helium_used,validated,truth_level,ttl_seconds
+mem_001,carbon_sensitive,low_carbon_cloud,0.92,0.42,0.18,0.05,true,verified,3600
+mem_002,gpu_inference,edge_int8,0.91,0.35,0.22,0.02,true,verified,3600
+mem_003,batch_analytics,deferred_job,0.87,0.28,0.09,0.01,true,verified,86400
+mem_004,sensor_stream,edge_int8,0.95,0.08,0.03,0.00,true,verified,600
+mem_005,quantum_simulation,quantum_route,0.89,0.65,0.31,0.08,false,candidate,0
