@@ -13,7 +13,7 @@ Enhanced with optional tests for:
 
 import pytest
 import asyncio
-from src.integration.unified_orchestrator import UnifiedGreenAgent, ExecutionMode
+from src.integration.unified_orchestrator import UnifiedOrchestrator
 
 # Optional imports for enhancements (graceful skip)
 try:
@@ -82,7 +82,7 @@ def enhanced_config(config):
 @pytest.mark.asyncio
 async def test_orchestrator_initialization(config):
     """Test orchestrator can be initialized"""
-    agent = UnifiedGreenAgent(config)
+    agent = UnifiedOrchestrator(config)
     await agent.initialize()
     assert agent.running == True
     await agent.shutdown()
@@ -92,7 +92,7 @@ async def test_orchestrator_initialization(config):
 @pytest.mark.asyncio
 async def test_execute_task_success(config):
     """Test successful task execution"""
-    agent = UnifiedGreenAgent(config)
+    agent = UnifiedOrchestrator(config)
     await agent.initialize()
     
     task = {
@@ -116,7 +116,7 @@ async def test_execute_task_success(config):
 @pytest.mark.asyncio
 async def test_error_handling(config):
     """Test error handling in task execution"""
-    agent = UnifiedGreenAgent(config)
+    agent = UnifiedOrchestrator(config)
     await agent.initialize()
     
     # Task with missing required fields
