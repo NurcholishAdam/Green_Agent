@@ -38,7 +38,6 @@ logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - [%(module)s] %(message)s',
     handlers=[
-        logging.FileHandler('green_agent_enhanced.log'),
         logging.StreamHandler()
     ]
 )
@@ -1398,4 +1397,5 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
+
 
