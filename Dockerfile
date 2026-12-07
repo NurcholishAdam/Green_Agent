@@ -48,9 +48,10 @@ RUN addgroup --system --gid 1001 appgroup \
  && chown -R appuser:appgroup /app
 
 USER appuser
-CMD ["python", "runtime/run_agent.py", "--mode", "unified"]
+CMD ["python", "run_agent.py", "--mode", "unified"]
 
 ENV PYTHONPATH=/app:/app/quantum_integration/quantum-limit-graph-v2.4.0/limit-agentbench
+
 
 
 
