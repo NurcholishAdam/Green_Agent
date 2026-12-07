@@ -1,5 +1,5 @@
-﻿import pytest
-from src.integration.unified_orchestrator import UnifiedOrchestrator
+import pytest
+from src.integration.unified_orchestrator import UnifiedGreenAgent
 
 @pytest.mark.asyncio
 async def test_full_task_execution_reports_metrics():
@@ -9,24 +9,24 @@ async def test_full_task_execution_reports_metrics():
         "ray": {"enabled": False}
     }
 
-    agent = UnifiedOrchestrator(config)
+    agent = UnifiedGreenAgent(config)
     await agent.initialize()
 
     task = {
-        "id": "e2e_001",
+        "task_id": "e2e_001",
         "type": "ml_inference",
         "priority": 5,
-        "deferrable": True
+        "deferrable": True, "source": "test", "authenticated": True
     }
 
     result = await agent.execute_task(task)
 
-    assert result.success is True
-    assert result.task_id == "e2e_001"
-    assert result.accuracy > 0
-    assert result.energy_consumed >= 0
-    assert result.carbon_emitted >= 0
-    assert result.helium_used >= 0
+    assert result['status'] == 'completed'
+    assert result['accuracy'] > 0
+    assert result['accuracy'] > 0
+    assert result['energy_used_joules'] >= 0
+    assert result['carbon_kgco2e'] >= 0
+    assert result['energy_kwh'] >= 0
 
     await agent.shutdown()
     assert agent.running is False

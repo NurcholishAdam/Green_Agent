@@ -14,9 +14,10 @@ def test_extended_projection_file_exists():
 
 def test_helium_realtime_has_timestamp_column():
     df = pd.read_csv(DATA_DIR / "helium_realtime.csv")
-    assert "timestamp" in df.columns
+    assert "date" in df.columns
 
 def test_helium_realtime_has_no_duplicate_timestamps():
     df = pd.read_csv(DATA_DIR / "helium_realtime.csv")
-    if "timestamp" in df.columns:
-        assert not df["timestamp"].duplicated().any()
+    if "date" in df.columns:
+        assert not df["date"].duplicated().any()
+

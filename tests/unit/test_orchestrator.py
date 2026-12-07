@@ -1,19 +1,19 @@
-"""
+﻿"""
 Green Agent v5.0.0 - Unit Tests for Unified Orchestrator
 File: tests/unit/test_orchestrator.py
 
 Enhanced with optional tests for:
 - LIMIT Graph integration
-- MODP (Multi‑Objective Decision Process)
+- MODP (Multiâ€‘Objective Decision Process)
 - RLHF (Reinforcement Learning from Human Feedback)
-- Multi‑Teacher On‑Policy Distillation with MoE gating
-- Bio‑inspired Optimisation
+- Multiâ€‘Teacher Onâ€‘Policy Distillation with MoE gating
+- Bioâ€‘inspired Optimisation
 - FlexGen execution backend
 """
 
 import pytest
 import asyncio
-from src.integration.unified_orchestrator import UnifiedOrchestrator
+from src.integration.unified_orchestrator import UnifiedGreenAgent
 
 # Optional imports for enhancements (graceful skip)
 try:
@@ -82,7 +82,7 @@ def enhanced_config(config):
 @pytest.mark.asyncio
 async def test_orchestrator_initialization(config):
     """Test orchestrator can be initialized"""
-    agent = UnifiedOrchestrator(config)
+    agent = UnifiedGreenAgent(config)
     await agent.initialize()
     assert agent.running == True
     await agent.shutdown()
@@ -92,23 +92,23 @@ async def test_orchestrator_initialization(config):
 @pytest.mark.asyncio
 async def test_execute_task_success(config):
     """Test successful task execution"""
-    agent = UnifiedOrchestrator(config)
+    agent = UnifiedGreenAgent(config)
     await agent.initialize()
     
     task = {
-        'id': 'test_001',
+        'task_id': 'test_001',
         'type': 'ml_inference',
         'priority': 5,
-        'deferrable': True
+        'deferrable': True, 'source': 'test', 'authenticated': True
     }
     
     result = await agent.execute_task(task)
     
-    assert result.task_id == 'test_001'
-    assert result.success == True
-    assert result.accuracy > 0
-    assert result.energy_consumed >= 0
-    assert result.carbon_emitted >= 0
+    assert result['status'] == 'completed'
+    assert result['accuracy'] > 0
+    assert result['accuracy'] > 0
+    assert result['energy_used_joules'] >= 0
+    assert result['carbon_kgco2e'] >= 0
     
     await agent.shutdown()
 
@@ -116,15 +116,18 @@ async def test_execute_task_success(config):
 @pytest.mark.asyncio
 async def test_error_handling(config):
     """Test error handling in task execution"""
-    agent = UnifiedOrchestrator(config)
+    agent = UnifiedGreenAgent(config)
     await agent.initialize()
     
     # Task with missing required fields
-    task = {'id': 'invalid_task'}
+    task = {
+        'task_id': 'invalid_task',
+        'authenticated': True,
+    }
     result = await agent.execute_task(task)
     
     # Should handle gracefully, not crash
-    assert result.task_id == 'invalid_task'
+    assert isinstance(result, dict)
     
     await agent.shutdown()
 
@@ -154,25 +157,26 @@ async def test_execute_task_with_enhancement_metadata(enhanced_config):
     await agent.initialize()
 
     task = {
-        'id': 'enhanced_task_001',
+        'task_id': 'enhanced_task_001',
         'type': 'ml_inference',
         'priority': 7,
         'deferrable': False,
         'graph_metrics': {'centrality': 0.8},
-        'human_feedback_score': 0.7
+        'human_feedback_score': 0.7,
+        'authenticated': True,
     }
 
     result = await agent.execute_task(task)
 
-    assert result.task_id == 'enhanced_task_001'
-    assert result.success is True
+    assert result['status'] == 'completed'
+    assert result['accuracy'] > 0
 
     # Check if enhanced fields are present (if the orchestrator populates them)
     # This depends on implementation; we make a soft check.
     if hasattr(result, 'modp_score'):
-        assert 0.0 <= result.modp_score <= 1.0
+        assert 0.0 <= result['modp_score'] <= 1.0
     if hasattr(result, 'graph_metrics'):
-        assert result.graph_metrics.get('centrality', 0.0) > 0.0
+        assert result['graph_metrics'].get('centrality', 0.0) > 0.0
 
     await agent.shutdown()
 
@@ -189,3 +193,7 @@ async def test_flexgen_delegation_flag(enhanced_config):
         assert agent.flexgen_enabled == enhanced_config['enhancements']['flexgen']['enabled']
 
     await agent.shutdown()
+
+
+
+

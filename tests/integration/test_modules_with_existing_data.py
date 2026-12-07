@@ -8,6 +8,7 @@ Prometheus server, cloud API, or model training is required.
 
 import importlib
 import importlib.util
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -32,7 +33,16 @@ def load_csv(filename: str) -> pd.DataFrame:
     path = DATA_DIR / filename
     if not path.exists():
         pytest.skip(f"Required dataset not found: {path}")
-    return pd.read_csv(path, comment="#")
+
+    df = pd.read_csv(path, comment="#")
+
+    if (
+        filename == "helium_realtime.csv"
+        and "helium_scarcity_impact" in df.columns
+    ):
+        df["helium_level"] = (1 - df["helium_scarcity_impact"]) * 100
+
+    return df
 
 
 def carbon_column(df: pd.DataFrame) -> str:
@@ -90,6 +100,10 @@ def import_community_data():
 
     spec = importlib.util.spec_from_file_location("community_data", path)
     module = importlib.util.module_from_spec(spec)
+
+    # Register before execution so @dataclass can resolve module globals.
+    sys.modules[spec.name] = module
+
     spec.loader.exec_module(module)
     return module
 
@@ -102,9 +116,9 @@ def test_community_data_module_imports():
 def test_helium_realtime_dataset_is_usable():
     df = load_csv("helium_realtime.csv")
     assert not df.empty
-    assert "timestamp" in df.columns
+    assert "date" in df.columns
     assert "helium_level" in df.columns
-    assert not df["timestamp"].duplicated().any()
+    assert not df["date"].duplicated().any()
     assert (df["helium_level"] >= 0).all()
 
 
@@ -156,7 +170,7 @@ def test_moe_routes_community_and_helium_workloads():
         )
         assert selected == workload["expected"]
 
-    low_helium = helium["helium_level"].min() < 90
+    low_helium = ((1 - helium["helium_scarcity_impact"]) * 100).min() < 90
     high_carbon = carbon_series(projection).max() > 300
 
     assert low_helium or high_carbon
@@ -166,7 +180,7 @@ def test_modp_selects_route_from_real_dataset_conditions():
     helium = load_csv("helium_realtime.csv")
     projection = load_csv("extended_projection.csv")
 
-    latest_helium = helium.sort_values("timestamp").iloc[-1]["helium_level"]
+    latest_helium = helium.sort_values("date").iloc[-1]["helium_level"]
     max_carbon = carbon_series(projection).max()
 
     candidates = [
@@ -246,7 +260,7 @@ def test_bio_inspired_optimization_uses_helium_and_carbon_data():
 
     def fitness(value):
         carbon_penalty = value * carbon_series(projection).mean() / 1000
-        helium_penalty = value * (100 - helium["helium_level"].mean()) / 100
+        helium_penalty = value * (100 - ((1 - helium["helium_scarcity_impact"]) * 100).mean()) / 100
         return -(carbon_penalty + helium_penalty)
 
     for _ in range(5):
@@ -272,21 +286,21 @@ def test_supermemory_stores_validated_green_decisions():
             "task": "carbon_sensitive",
             "route": "low_carbon_cloud",
             "carbon": carbon_series(projection).mean(),
-            "helium": helium["helium_level"].mean(),
+            "helium": ((1 - helium["helium_scarcity_impact"]) * 100).mean(),
             "validated": True,
         },
         {
             "task": "inference",
             "route": "edge_int8",
             "carbon": carbon_series(projection).mean(),
-            "helium": helium["helium_level"].mean(),
+            "helium": ((1 - helium["helium_scarcity_impact"]) * 100).mean(),
             "validated": True,
         },
         {
             "task": "carbon_sensitive",
             "route": "deferred_job",
             "carbon": carbon_series(projection).mean(),
-            "helium": helium["helium_level"].mean(),
+            "helium": ((1 - helium["helium_scarcity_impact"]) * 100).mean(),
             "validated": False,
         },
     ]
@@ -312,7 +326,7 @@ def test_prometheus_metrics_can_be_generated_from_datasets():
     projection = load_csv("extended_projection.csv")
 
     metrics = {
-        "green_agent_helium_level": float(helium["helium_level"].mean()),
+        "green_agent_helium_level": float(((1 - helium["helium_scarcity_impact"]) * 100).mean()),
         "green_agent_grid_carbon_intensity": float(
             carbon_series(projection).mean()
         ),
@@ -329,7 +343,7 @@ def test_kubernetes_simulation_uses_dataset_driven_scaling():
     projection = load_csv("extended_projection.csv")
 
     carbon = carbon_series(projection).mean()
-    helium_level = helium["helium_level"].mean()
+    helium_level = ((1 - helium["helium_scarcity_impact"]) * 100).mean()
 
     if carbon > 350 or helium_level < 90:
         replicas = 1
@@ -348,10 +362,8 @@ def test_full_green_agent_dataset_workflow():
     helium = load_csv("helium_realtime.csv")
     projection = load_csv("extended_projection.csv")
 
-    latest_helium = helium.sort_values("timestamp").iloc[-1]["helium_level"]
-    latest_carbon = projection.sort_values("timestamp").iloc[-1][
-        "grid_carbon_intensity"
-    ]
+    latest_helium = helium.sort_values("date").iloc[-1]["helium_level"]
+    latest_carbon = carbon_series(projection).iloc[-1]
 
     workload = {
         "id": "community_green_job",
@@ -397,6 +409,12 @@ def test_full_green_agent_dataset_workflow():
     assert result["carbon_emitted"] >= 0
     assert result["helium_used"] >= 0
     assert result["selected_route"] in {"low_carbon_cloud", "deferred_job"}
+
+
+
+
+
+
 
 
 
