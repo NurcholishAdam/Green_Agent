@@ -42,8 +42,15 @@ RUN apt-get update \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
+# Create a non-root runtime user and grant it ownership of the application.
+RUN addgroup --system --gid 1001 appgroup \
+ && adduser --system --uid 1001 --ingroup appgroup appuser \
+ && chown -R appuser:appgroup /app
+
+USER appuser
 CMD ["python", "runtime/run_agent.py", "--mode", "unified"]
 
 ENV PYTHONPATH=/app:/app/quantum_integration/quantum-limit-graph-v2.4.0/limit-agentbench
+
 
 
