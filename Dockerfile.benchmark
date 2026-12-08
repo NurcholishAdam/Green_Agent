@@ -1,7 +1,7 @@
-# syntax=docker/dockerfile:1.7
+﻿# syntax=docker/dockerfile:1.7
 
 # =============================================================================
-# Green Agent — Dockerfile (enhanced)
+# Green Agent â€” Dockerfile (enhanced)
 #
 # Multi-stage build, non-root, healthcheck, ARG-driven enhancement toggles,
 # startup env validation, and full parity with lean-ctx enhanced-mode contract.
@@ -56,7 +56,7 @@ COPY --from=builder /install /usr/local
 
 # Source code (includes src/enhancements/ subfolder)
 COPY --chown=appuser:appuser quantum_integration/quantum-limit-graph-v2.4.0/limit-agentbench/src ./src
-COPY --chown=appuser:appuser run_agent.py docker_metrics_collector.py agentbeats.json ./
+COPY --chown=appuser:appuser run_agent.py docker_metrics_collector.py ./
 
 # Optional enhancement config files (uncomment when required):
 # COPY --chown=appuser:appuser symbolic_policy.yaml green_policy.yaml ./
@@ -89,8 +89,8 @@ ARG TRAINING_ENABLED=false
 ARG FLEXGEN_ENABLED=false
 
 # -------------------- Advanced Enhancements (runtime ENV) -------------------
-# NOTE: MODP_WEIGHTS is CSV, not JSON — Docker ENV does not parse JSON.
-# The entrypoint below validates the format and sum() ≈ 1.0 before starting.
+# NOTE: MODP_WEIGHTS is CSV, not JSON â€” Docker ENV does not parse JSON.
+# The entrypoint below validates the format and sum() â‰ˆ 1.0 before starting.
 ENV ENHANCEMENTS_ENABLED=${ENHANCEMENTS_ENABLED} \
     LIMIT_GRAPH_ENABLED=${LIMIT_GRAPH_ENABLED} \
     LIMIT_GRAPH_CENTRALITY=0.7 \
@@ -167,13 +167,17 @@ LABEL org.green-agent.enhancements="true" \
       org.opencontainers.image.version="0.1.0" \
       org.opencontainers.image.licenses="Apache-2.0"
 
-# cgroup metrics volume — mount read-only at run time:
+# cgroup metrics volume â€” mount read-only at run time:
 #   -v /sys/fs/cgroup:/sys/fs/cgroup:ro
 VOLUME ["/sys/fs/cgroup"]
 
 # -------------------------------- Runtime -----------------------------------
 EXPOSE 8000
 STOPSIGNAL SIGTERM
+
+# Create a minimal entrypoint that executes the container command.
+RUN printf '#!/bin/sh\nset -e\nexec "$@"\n' > /usr/local/bin/docker-entrypoint.sh \
+ && chmod 0755 /usr/local/bin/docker-entrypoint.sh
 
 USER appuser
 
@@ -182,3 +186,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
 
 ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/docker-entrypoint.sh"]
 CMD ["python", "run_agent.py"]
+
