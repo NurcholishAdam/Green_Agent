@@ -1,0 +1,23 @@
+{
+  "captured_at": "2026-12-21T15:56:00+07:00",
+  "agent": "Green Agent",
+  "measurements": {
+    "electricity_maps": {
+      "provider": "Electricity Maps",
+      "endpoint": "v3/carbon-intensity/latest",
+      "zone": "DE",
+      "carbon_intensity_gco2_per_kwh": 518,
+      "status": "success",
+      "note": "Live API measurement. Free-tier token used for non-commercial testing."
+    },
+    "helium_scarcity": {
+      "provider": "local mock listener",
+      "endpoint": "http://localhost:9092/helium/",
+      "region": "US",
+      "scarcity_level": "critical",
+      "availability": 0.35,
+      "status": "mock",
+      "note": "Synthetic test payload served from a local HttpListener; not a live helium market measurement."
+    }
+  }
+}
