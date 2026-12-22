@@ -199,8 +199,8 @@ class Layer0_WorkloadProfiler(LayerBase):
             'helium_dependency': task.get('helium_dependency', 0.0),
             'carbon_sensitivity': task.get('carbon_sensitivity', 0.5),
             'domains': task.get('domains', []),
-            'estimated_carbon_kg': task.get('complexity', 0.5) * 0.0001,
-            'estimated_helium_units': task.get('helium_dependency', 0) * 0.01,
+            'estimated_carbon_kg': (float(task.get('estimated_energy_kwh', 0.001)) * float(os.environ.get('GRID_INTENSITY_GCO2_PER_KWH', '220')) * float(os.environ.get('PUE_FACTOR', '1.2')) / 1000),
+            'estimated_helium_units': task.get('helium_dependency', 0) * 0.01 * (0.5 if os.environ.get('HELIUM_SCARCITY_LEVEL', '').lower() == 'critical' else 1.0),
             'profile_timestamp': datetime.utcnow().isoformat()
         }
         
@@ -1397,5 +1397,6 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
+
 
 
