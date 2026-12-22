@@ -132,3 +132,14 @@ task.json
 agent_shutdown_state.json
 
 test-results/
+*.bak_*
+baseline.json
+dirty_grid.json
+helium_critical.json
+carbon_signal.json
+clean_fr.json
+combined_stress.json
+dirty_de.json
+extreme_grid.json
+very_clean.json
+__pycache__/
