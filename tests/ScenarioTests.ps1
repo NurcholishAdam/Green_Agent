@@ -1,4 +1,5 @@
-﻿$ErrorActionPreference = "Stop"
+$PythonExe = if ($env:PYTHON_EXE) { $env:PYTHON_EXE } else { "python" }
+$ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
@@ -19,7 +20,7 @@ foreach ($s in $scenarios) {
 
     Write-Host "Running scenario: $($s.Name)"
 
-    py run_capture.py --config $s.Config --policy green_policy.yaml --enhancements --output "$($s.Name).json"
+    & $PythonExe run_capture.py --config $s.Config --policy green_policy.yaml --enhancements --output "$($s.Name).json"
 
     if ($LASTEXITCODE -ne 0) {
         throw "Scenario failed: $($s.Name)"

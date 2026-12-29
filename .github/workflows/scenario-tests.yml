@@ -25,6 +25,9 @@ jobs:
           python -m pip install -r requirements.txt
           python -m pip install numpy
           python -c "import sys, numpy; print(sys.executable); print('numpy', numpy.__version__)"
+      - name: Verify numpy
+        run: python -c "import numpy; print(numpy.__version__)"
+
       - name: Run scenario differentiation tests
         shell: powershell
         run: powershell -ExecutionPolicy Bypass -File .\tests\ScenarioTests.ps1
