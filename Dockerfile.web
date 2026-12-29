@@ -1,0 +1,4 @@
+FROM green-agent:local
+USER root
+RUN pip install --no-cache-dir flask gunicorn
+USER appuser

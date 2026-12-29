@@ -82,6 +82,19 @@ class AgentState(Enum):
     RECOVERING = "recovering"
     SHUTTING_DOWN = "shutting_down"
 
+def _task_energy_kwh(task):
+    """Energy in kWh: explicit value, or duration x power, else legacy default."""
+    if task.get("estimated_energy_kwh") is not None:
+        return float(task["estimated_energy_kwh"])
+    if "duration_s" in task or "power_w" in task:
+        duration_s = float(
+            task.get("duration_s", task.get("estimated_duration_s", 0.05))
+        )
+        power_w = float(task.get("power_w", 100.0))
+        return power_w * duration_s / 3600.0 / 1000.0
+    return 0.001
+
+
 @dataclass
 class SustainabilityEnforcement:
     """Real sustainability constraint enforcement"""
@@ -199,7 +212,7 @@ class Layer0_WorkloadProfiler(LayerBase):
             'helium_dependency': task.get('helium_dependency', 0.0),
             'carbon_sensitivity': task.get('carbon_sensitivity', 0.5),
             'domains': task.get('domains', []),
-            'estimated_carbon_kg': (float(task.get('estimated_energy_kwh', 0.001)) * float(os.environ.get('GRID_INTENSITY_GCO2_PER_KWH', '220')) * float(os.environ.get('PUE_FACTOR', '1.2')) / 1000),
+            'estimated_carbon_kg': (_task_energy_kwh(task) * float(os.environ.get('GRID_INTENSITY_GCO2_PER_KWH', '220')) * float(os.environ.get('PUE_FACTOR', '1.2')) / 1000),
             'estimated_helium_units': task.get('helium_dependency', 0) * 0.01 * (0.5 if os.environ.get('HELIUM_SCARCITY_LEVEL', '').lower() == 'critical' else 1.0),
             'profile_timestamp': datetime.utcnow().isoformat()
         }
@@ -811,8 +824,11 @@ class ArchitectureCompliantGreenAgent:
         """Handle shutdown signals"""
         logger.info(f"[MAIN] Received signal {signum}, shutting down...")
         self.state = AgentState.SHUTTING_DOWN
-        asyncio.create_task(self._shutdown())
-    
+        try:
+            loop = asyncio.get_running_loop()
+            loop.create_task(self._shutdown())
+        except RuntimeError:
+            asyncio.run(self._shutdown())
     # ========================================================================
     # Core Task Processing - Proper Layer Flow
     # ========================================================================
@@ -1318,6 +1334,27 @@ async def main():
     
     # Initialize agent
     config = AgentConfig()
+    try:
+        from src.integration.grid_context import get_grid_intensity
+        _em_zone = getattr(config, "region", "DK-DK2")
+        _em_fallback = getattr(config, "grid_intensity_gco2_per_kwh", 518.0)
+        _em_grid = get_grid_intensity(_em_zone, _em_fallback)
+        config.grid_intensity_gco2_per_kwh = _em_grid["value_g_kwh"]
+        os.environ["GRID_INTENSITY_GCO2_PER_KWH"] = str(_em_grid["value_g_kwh"])
+        config._grid_source = _em_grid["source"]
+        config._grid_signal_datetime = _em_grid["datetime"]
+        config._grid_is_estimated = _em_grid["is_estimated"]
+        config._grid_error = _em_grid.get("error")
+        logger.info(
+            f"[MAIN] Grid signal: zone={_em_zone} "
+            f"intensity={_em_grid['value_g_kwh']:.2f} gCO2eq/kWh "
+            f"source={_em_grid['source']}"
+        )
+    except Exception as _em_exc:
+        config._grid_source = "config_fallback"
+        config._grid_error = str(_em_exc)
+        logger.warning(f"[MAIN] Live grid data unavailable: {_em_exc}")
+
     agent = ArchitectureCompliantGreenAgent(config=config)
     
     # Start background tasks
@@ -1330,6 +1367,8 @@ async def main():
             {
                 'task_type': 'inference',
                 'complexity': 0.3,
+                'duration_s': 1.0 + float(0.3) * 4.0,
+                'power_w': 250.0,
                 'carbon_zone': 2,
                 'helium_dependency': 0.2,
                 'max_latency_ms': 100,
@@ -1339,6 +1378,8 @@ async def main():
             {
                 'task_type': 'optimization',
                 'complexity': 0.8,
+                'duration_s': 1.0 + float(0.8) * 4.0,
+                'power_w': 250.0,
                 'carbon_zone': 5,
                 'helium_dependency': 0.6,
                 'quantum_capable': True,
@@ -1348,6 +1389,8 @@ async def main():
             {
                 'task_type': 'data_processing',
                 'complexity': 0.5,
+                'duration_s': 1.0 + float(0.5) * 4.0,
+                'power_w': 250.0,
                 'carbon_zone': 3,
                 'helium_dependency': 0.3,
                 'data_size_mb': 500,
@@ -1399,4 +1442,16 @@ if __name__ == "__main__":
     asyncio.run(main())
 
 
+
+
+# KEEPALIVE_FOR_CONTAINER
+# Prevent the Python process from exiting after main() returns,
+# so Kubernetes health probes have a live container to check.
+import time
+
+try:
+    while True:
+        time.sleep(1)
+except KeyboardInterrupt:
+    pass
 

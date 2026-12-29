@@ -1320,6 +1320,13 @@ class GreenAgentOrchestrator:
                 carbon_intensity = carbon_intensity * factor
                 federated_blend_applied = True
 
+        live_grid_intensity = getattr(
+            self.config, "grid_intensity_gco2_per_kwh", None
+        )
+        if live_grid_intensity is not None:
+            carbon_intensity = float(live_grid_intensity)
+            fallback_reason = None
+
         carbon_estimate = await self.task_profiler.estimate_energy(
             task=task, carbon_intensity=carbon_intensity
         )
