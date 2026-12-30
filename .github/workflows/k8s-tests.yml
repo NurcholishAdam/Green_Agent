@@ -1,6 +1,6 @@
-﻿# .github/workflows/k8s-tests.yml
+# .github/workflows/k8s-tests.yml
 #
-# Green Agent â€” Kubernetes Integration Tests
+# Green Agent — Kubernetes Integration Tests
 # ==========================================
 #
 # Builds the Green Agent image, loads it into Kind, deploys the development
@@ -45,7 +45,7 @@ env:
 
 jobs:
   kubernetes-tests:
-    name: Build Â· Deploy Â· Smoke test
+    name: Build · Deploy · Smoke test
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -73,7 +73,7 @@ jobs:
               echo "::error::Required path missing: ${path}"
               exit 1
             fi
-            echo "âœ“ ${path}"
+            echo "✓ ${path}"
           done
 
       - name: Set up Docker Buildx
@@ -109,7 +109,7 @@ jobs:
 
           IMAGE="${IMAGE_NAME}:${IMAGE_TAG}"
 
-          echo "â–¶ Verifying non-root runtime"
+          echo "▶ Verifying non-root runtime"
           uid="$(docker run --rm "${IMAGE}" id -u)"
 
           if [[ "${uid}" == "0" ]]; then
@@ -117,16 +117,16 @@ jobs:
             exit 1
           fi
 
-          echo "âœ“ Container runs as non-root (uid=${uid})"
+          echo "✓ Container runs as non-root (uid=${uid})"
 
-          echo "â–¶ Verifying entrypoint module"
+          echo "▶ Verifying entrypoint module"
           docker run --rm "${IMAGE}" python - <<'PY'
           import importlib.util
 
           spec = importlib.util.find_spec("run_agent")
           assert spec is not None, "run_agent.py is not importable"
 
-          print("âœ“ run_agent module found")
+          print("✓ run_agent module found")
           PY
 
       - name: Create Kind cluster
@@ -162,7 +162,7 @@ jobs:
           set -euo pipefail
 
           if kubectl get namespace "${KUBE_NAMESPACE}" >/dev/null 2>&1; then
-            echo "âœ“ Namespace already exists"
+            echo "✓ Namespace already exists"
           else
             kubectl create namespace "${KUBE_NAMESPACE}"
           fi
@@ -172,10 +172,10 @@ jobs:
         run: |
           set -euo pipefail
 
-          echo "â–¶ Rendered Kubernetes resources"
+          echo "▶ Rendered Kubernetes resources"
           kubectl kustomize config/overlays/development
 
-          echo "â–¶ Applying development overlay"
+          echo "▶ Applying development overlay"
           kubectl apply -k config/overlays/development -n "${KUBE_NAMESPACE}"
 
           kubectl get all -n "${KUBE_NAMESPACE}" -o wide
@@ -185,23 +185,23 @@ jobs:
         run: |
           set -euo pipefail
 
-          echo "â–¶ Initial deployment status"
+          echo "▶ Initial deployment status"
           kubectl get deployment green-agent -n "${KUBE_NAMESPACE}" -o wide || true
           kubectl get pods -n "${KUBE_NAMESPACE}" -o wide || true
 
-          echo "â–¶ Deployment description"
+          echo "▶ Deployment description"
           kubectl describe deployment green-agent -n "${KUBE_NAMESPACE}" || true
 
-          echo "â–¶ Pod description"
+          echo "▶ Pod description"
           kubectl describe pods \
             -l app.kubernetes.io/name=green-agent \
             -n "${KUBE_NAMESPACE}" || true
 
-          echo "â–¶ Kubernetes events"
+          echo "▶ Kubernetes events"
           kubectl get events -n "${KUBE_NAMESPACE}" \
             --sort-by=.lastTimestamp || true
 
-          echo "â–¶ Container logs"
+          echo "▶ Container logs"
           kubectl logs \
             -l app.kubernetes.io/name=green-agent \
             --all-containers \
@@ -214,7 +214,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          echo "â–¶ Waiting up to 180 seconds for Green Agent deployment"
+          echo "▶ Waiting up to 180 seconds for Green Agent deployment"
 
           if ! kubectl rollout status \
             deployment/green-agent \
@@ -223,19 +223,19 @@ jobs:
 
             echo "::error::Green Agent deployment did not become available"
 
-            echo "â–¶ Final pod status"
+            echo "▶ Final pod status"
             kubectl get pods -n "${KUBE_NAMESPACE}" -o wide || true
 
-            echo "â–¶ Final pod description"
+            echo "▶ Final pod description"
             kubectl describe pods \
               -l app.kubernetes.io/name=green-agent \
               -n "${KUBE_NAMESPACE}" || true
 
-            echo "â–¶ Final events"
+            echo "▶ Final events"
             kubectl get events -n "${KUBE_NAMESPACE}" \
               --sort-by=.lastTimestamp || true
 
-            echo "â–¶ Final container logs"
+            echo "▶ Final container logs"
             kubectl logs \
               -l app.kubernetes.io/name=green-agent \
               --all-containers \
@@ -251,7 +251,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          echo "â–¶ Kubernetes smoke test"
+          echo "▶ Kubernetes smoke test"
 
           kubectl get deployment green-agent -n "${KUBE_NAMESPACE}" -o wide
           kubectl get pods -n "${KUBE_NAMESPACE}" -o wide
@@ -262,9 +262,14 @@ jobs:
             -n "${KUBE_NAMESPACE}" \
             -o jsonpath='{.items[0].metadata.name}')"
 
-          echo "â–¶ Testing Green Agent inside the cluster"
-          kubectl exec -n "${KUBE_NAMESPACE}" "${POD}" -- \
-            python -c "import run_agent; print('Green Agent import OK')"
+          echo "▶ Testing Green Agent inside the cluster"
+          kubectl -n "${KUBE_NAMESPACE}" port-forward svc/green-agent 8000:8000 &
+          PF_PID=$!
+          trap 'kill $PF_PID' EXIT
+          sleep 5
+          curl -fsS http://127.0.0.1:8000/health
+          echo ""
+          echo "Green Agent health check OK"
 
       - name: Write job summary
         if: always()
