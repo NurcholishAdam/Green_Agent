@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Green Agent v2.4.0 - Architecture-Compliant Enhanced Runner
 Properly integrates with all 12 layers while adding MoE capabilities.
@@ -17,20 +17,40 @@ Architectural Compliance:
 - Layer 11: Dashboard connector
 """
 
+import faulthandler
+faulthandler.dump_traceback_later(60, repeat=True)
 import asyncio
+import faulthandler
+faulthandler.dump_traceback_later(60, repeat=True)
 import logging
+import faulthandler
+faulthandler.dump_traceback_later(60, repeat=True)
 import sys
+import faulthandler
+faulthandler.dump_traceback_later(60, repeat=True)
 import os
+import faulthandler
+faulthandler.dump_traceback_later(60, repeat=True)
 import json
+import faulthandler
+faulthandler.dump_traceback_later(60, repeat=True)
 import time
+import faulthandler
+faulthandler.dump_traceback_later(60, repeat=True)
 import hashlib
 from typing import Dict, Any, List, Optional, Tuple, Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum
+import faulthandler
+faulthandler.dump_traceback_later(60, repeat=True)
 import numpy as np
 from collections import deque
+import faulthandler
+faulthandler.dump_traceback_later(60, repeat=True)
 import signal
+import faulthandler
+faulthandler.dump_traceback_later(60, repeat=True)
 import psutil
 
 # Configure logging
@@ -1425,9 +1445,9 @@ async def main():
         
         # Verify ledger
         if agent.verify_ledger_integrity():
-            logger.info("Ledger integrity: VERIFIED âœ“")
+            logger.info("Ledger integrity: VERIFIED ✓")
         else:
-            logger.warning("Ledger integrity: FAILED âœ—")
+            logger.warning("Ledger integrity: FAILED ✗")
         
         # Keep running
         logger.info("\nAgent running. Press Ctrl+C to stop.")
@@ -1447,6 +1467,8 @@ if __name__ == "__main__":
 # KEEPALIVE_FOR_CONTAINER
 # Prevent the Python process from exiting after main() returns,
 # so Kubernetes health probes have a live container to check.
+import faulthandler
+faulthandler.dump_traceback_later(60, repeat=True)
 import time
 
 try:
