@@ -17,7 +17,8 @@ jobs:
           python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
       - name: Run ten-stage suite
+        timeout-minutes: 20
         env:
           ELECTRICITY_MAPS_TOKEN: ${{ secrets.ELECTRICITY_MAPS_TOKEN }}
           ELECTRICITY_MAPS_ZONE: DK-DK2
-        run: python test_10_stages.py
+        run: python -u test_10_stages.py
