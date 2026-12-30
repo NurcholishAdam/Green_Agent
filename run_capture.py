@@ -3,7 +3,7 @@ import subprocess
 import sys
 import threading
 
-cmd = [sys.executable] + sys.argv[1:]
+cmd = [sys.executable, "run_agent.py"] + sys.argv[1:]
 timeout = int(os.getenv("RUN_TIMEOUT", "600"))
 
 env = os.environ.copy()
