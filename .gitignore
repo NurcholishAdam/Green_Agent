@@ -20,3 +20,7 @@ dirty_grid.json
 extreme_grid.json
 helium_critical.json
 very_clean.json
+.cache/
+governance/carbon_ledger.jsonl
+*.tmp
+.env
