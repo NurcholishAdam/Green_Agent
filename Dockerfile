@@ -55,3 +55,5 @@ ENV PYTHONPATH=/app:/app/quantum_integration/quantum-limit-graph-v2.4.0/limit-ag
 
 
 
+
+ENV KEEPALIVE_FOR_CONTAINER=1
