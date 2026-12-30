@@ -1,4 +1,4 @@
-﻿import json
+import json
 import os
 import re
 import subprocess
@@ -21,7 +21,7 @@ proc = subprocess.run(
     text=True,
     encoding="utf-8",
     errors="replace",
-    timeout=180,
+    timeout=600,
 )
 
 sys.stdout.write(proc.stdout)
