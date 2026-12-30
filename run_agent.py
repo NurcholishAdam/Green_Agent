@@ -18,39 +18,29 @@ Architectural Compliance:
 """
 
 import faulthandler
-faulthandler.dump_traceback_later(60, repeat=True)
 import asyncio
 import faulthandler
-faulthandler.dump_traceback_later(60, repeat=True)
 import logging
 import faulthandler
-faulthandler.dump_traceback_later(60, repeat=True)
 import sys
 import faulthandler
-faulthandler.dump_traceback_later(60, repeat=True)
 import os
 import faulthandler
-faulthandler.dump_traceback_later(60, repeat=True)
 import json
 import faulthandler
-faulthandler.dump_traceback_later(60, repeat=True)
 import time
 import faulthandler
-faulthandler.dump_traceback_later(60, repeat=True)
 import hashlib
 from typing import Dict, Any, List, Optional, Tuple, Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum
 import faulthandler
-faulthandler.dump_traceback_later(60, repeat=True)
 import numpy as np
 from collections import deque
 import faulthandler
-faulthandler.dump_traceback_later(60, repeat=True)
 import signal
 import faulthandler
-faulthandler.dump_traceback_later(60, repeat=True)
 import psutil
 
 # Configure logging
@@ -1465,15 +1455,13 @@ if __name__ == "__main__":
 
 
 # KEEPALIVE_FOR_CONTAINER
-# Prevent the Python process from exiting after main() returns,
-# so Kubernetes health probes have a live container to check.
-import faulthandler
-faulthandler.dump_traceback_later(60, repeat=True)
+# Keep the process alive only when explicitly requested (e.g. Kubernetes).
+import os
 import time
 
-try:
-    while True:
-        time.sleep(1)
-except KeyboardInterrupt:
-    pass
-
+if os.getenv("KEEPALIVE_FOR_CONTAINER", "0").lower() in ("1", "true", "yes"):
+    try:
+        while True:
+            time.sleep(1)
+    except KeyboardInterrupt:
+        pass
