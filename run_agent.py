@@ -1457,7 +1457,7 @@ class _HealthHandler(BaseHTTPRequestHandler):
         pass
 
 def start_health_server(port=None):
-    port = int(port or os.getenv("HEALTH_PORT", os.getenv("AGENT_PORT", "8000")))
+    port = int(os.getenv("HEALTH_PORT", os.getenv("AGENT_PORT", "8000")))
     server = HTTPServer(("0.0.0.0", port), _HealthHandler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     logger.info(f"[MAIN] Health server listening on 0.0.0.0:{port}")

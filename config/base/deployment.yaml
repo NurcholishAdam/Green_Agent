@@ -80,6 +80,8 @@ spec:
           env:
             - name: AGENT_PORT
               value: "8000"
+            - name: HEALTH_PORT
+              value: "8000"
             - name: AGENT_HEALTH_PATH
               value: "/health"
             - name: PYTHONUNBUFFERED
