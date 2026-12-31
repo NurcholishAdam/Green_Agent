@@ -30,11 +30,11 @@ foreach ($s in $scenarios) {
 }
 
 $clean     = Get-Content (Join-Path $PSScriptRoot "clean_fr.json") -Raw | ConvertFrom-Json
-$dirty     = Get-Content "dirty_de.json" -Raw | ConvertFrom-Json
-$helium    = Get-Content "helium_critical.json" -Raw | ConvertFrom-Json
-$combined  = Get-Content "combined_stress.json" -Raw | ConvertFrom-Json
-$extreme   = Get-Content "extreme_grid.json" -Raw | ConvertFrom-Json
-$veryClean = Get-Content "very_clean.json" -Raw | ConvertFrom-Json
+$dirty     = Get-Content (Join-Path $PSScriptRoot "dirty_de.json") -Raw | ConvertFrom-Json
+$helium    = Get-Content (Join-Path $PSScriptRoot "helium_critical.json") -Raw | ConvertFrom-Json
+$combined  = Get-Content (Join-Path $PSScriptRoot "combined_stress.json") -Raw | ConvertFrom-Json
+$extreme   = Get-Content (Join-Path $PSScriptRoot "extreme_grid.json") -Raw | ConvertFrom-Json
+$veryClean = Get-Content (Join-Path $PSScriptRoot "very_clean.json") -Raw | ConvertFrom-Json
 
 if ($dirty.total_carbon_kg -le $clean.total_carbon_kg) {
     throw "Dirty grid did not exceed clean grid"
