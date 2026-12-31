@@ -1,3 +1,5 @@
+Set-Location $PSScriptRoot
+
 $PythonExe = if ($env:PYTHON_EXE) { $env:PYTHON_EXE } else { "python" }
 $ErrorActionPreference = "Stop"
 
