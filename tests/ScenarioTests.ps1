@@ -29,7 +29,7 @@ foreach ($s in $scenarios) {
     }
 }
 
-$clean     = Get-Content "clean_fr.json" -Raw | ConvertFrom-Json
+$clean     = Get-Content (Join-Path $PSScriptRoot "clean_fr.json") -Raw | ConvertFrom-Json
 $dirty     = Get-Content "dirty_de.json" -Raw | ConvertFrom-Json
 $helium    = Get-Content "helium_critical.json" -Raw | ConvertFrom-Json
 $combined  = Get-Content "combined_stress.json" -Raw | ConvertFrom-Json
