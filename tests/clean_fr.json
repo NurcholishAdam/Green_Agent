@@ -1,0 +1,35 @@
+{
+  "scenario": "clean_fr",
+  "zone": "DE",
+  "helium_scarcity_level": "normal",
+  "tasks_completed": 3,
+  "success": true,
+  "total_carbon_kg": 0.000201,
+  "total_helium_units": 0.011,
+  "tasks": [
+    {
+      "success": true,
+      "action": "execute_full",
+      "expert": "default",
+      "carbon_kg": 6.7e-05,
+      "time_ms": 14.1,
+      "helium_units": 0.002
+    },
+    {
+      "success": true,
+      "action": "execute_full",
+      "expert": "default",
+      "carbon_kg": 6.7e-05,
+      "time_ms": 0.8,
+      "helium_units": 0.006
+    },
+    {
+      "success": true,
+      "action": "execute_full",
+      "expert": "default",
+      "carbon_kg": 6.7e-05,
+      "time_ms": 0.7,
+      "helium_units": 0.003
+    }
+  ]
+}
